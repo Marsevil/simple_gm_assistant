@@ -1,0 +1,14 @@
+[tasks.assemble-apk-dbg]
+command = "./gradlew"
+args = ["assembleDebug"]
+cwd = "AndroidApp"
+
+[tasks.apk-send]
+command = "adb"
+args = ["install", "./AndroidApp/app/build/outputs/apk/debug/app-debug.apk"]
+
+[tasks.droid-dbg]
+dependencies = [
+    "assemble-apk-dbg",
+    "apk-send"
+]

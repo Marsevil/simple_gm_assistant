@@ -1,0 +1,25 @@
+[package]
+name = "test_freya"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+devtools = ["freya/devtools"]
+devdata = []
+debug-log = []
+
+[dependencies]
+freya = { version = "0.4.1", features = ["radio", "icons-lucide", "winit"] }
+freya-winit = "0.4.1"
+log = "0.4.33"
+log4rs = "1.4.0"
+
+[target.'cfg(target_os="android")'.dependencies]
+winit = { version = "0.30", features = ["android-native-activity"] }
+
+[lib]
+name = "test_freya"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "test_freya"
