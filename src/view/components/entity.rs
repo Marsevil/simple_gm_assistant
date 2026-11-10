@@ -52,29 +52,23 @@ impl Component for EntityElement {
 
         let selected_color = use_theme().read().colors.primary;
 
-        TableBody::new().child(
+        Table::new().child(
             TableRow::new()
                 .child(
-                    TableCell::new().child(
-                        rect()
-                            .maybe(self.selected, |el| el.color(selected_color))
-                            .child(score.to_string()),
-                    ),
+                    rect()
+                        .maybe(self.selected, |el| el.color(selected_color))
+                        .child(score.to_string()),
                 )
                 .child(
-                    TableCell::new().child(
-                        rect()
-                            .on_press(on_click)
-                            .maybe(self.selected, |el| el.color(selected_color))
-                            .child(label),
-                    ),
+                    rect()
+                        .on_press(on_click)
+                        .maybe(self.selected, |el| el.color(selected_color))
+                        .child(label),
                 )
                 .child(
-                    TableCell::new().child(
-                        rect()
-                            .maybe(self.selected, |el| el.color(selected_color))
-                            .child(health_label.read().clone()),
-                    ),
+                    rect()
+                        .maybe(self.selected, |el| el.color(selected_color))
+                        .child(health_label.read().clone()),
                 ),
         )
     }

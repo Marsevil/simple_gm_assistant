@@ -71,7 +71,7 @@ where
                     .spacing(5.)
                     .width(Size::fill())
                     .content(Content::flex())
-                    .child(Input::new(self.label).width(Size::flex(4.)))
+                    .child(Input::new(self.label.into()).width(Size::flex(4.)))
                     .child(NumberInput::new(self.score).width(Size::flex(1.)))
                     .child(
                         NumberInput::new(self.health)

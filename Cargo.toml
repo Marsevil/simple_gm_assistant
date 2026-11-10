@@ -1,25 +1,34 @@
 [package]
-name = "test_freya"
+name = "simple_gm_assistant"
 version = "0.1.0"
 edition = "2024"
 
 [features]
 devtools = ["freya/devtools"]
 devdata = []
-debug-log = []
+log-debug = []
 
 [dependencies]
-freya = { version = "0.4.1", features = ["radio", "icons-lucide", "winit"] }
-freya-winit = "0.4.1"
+anyhow = "1.0.104"
+freya = { git = "https://github.com/marsevil/freya.git", branch = "feat/android-insets", features = [
+    "radio",
+    "icons-lucide",
+] }
+freya-radio = { git = "https://github.com/marsevil/freya.git", branch = "feat/android-insets" }
 log = "0.4.33"
+
+[target.'cfg(not(target_os="android"))'.dependencies]
 log4rs = "1.4.0"
 
 [target.'cfg(target_os="android")'.dependencies]
 winit = { version = "0.30", features = ["android-native-activity"] }
+android_logger = "0.15.1"
+freya-core = { git = "https://github.com/marsevil/freya.git", branch = "feat/android-insets" }
+freya-winit = { git = "https://github.com/marsevil/freya.git", branch = "feat/android-insets" }
 
 [lib]
-name = "test_freya"
+name = "simple_gm_assistant"
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-name = "test_freya"
+name = "simple_gm_assistant"

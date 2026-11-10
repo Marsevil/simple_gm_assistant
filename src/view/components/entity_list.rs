@@ -15,12 +15,8 @@ impl Component for EntityList {
         rect().height(Size::flex(1.)).child(
             Table::new()
                 .child(
-                    TableHead::new().child(
-                        TableRow::new().children(
-                            ["Init", "Name", "Health"]
-                                .map(|title| TableCell::new().child(title).into_element()),
-                        ),
-                    ),
+                    TableRow::new()
+                        .children(["Init", "Name", "Health"].map(|title| title.into_element())),
                 )
                 .children(entities.read().iter_keys().map(Clone::clone).map(|key| {
                     EntityElement::new(key)

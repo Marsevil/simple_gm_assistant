@@ -1,5 +1,15 @@
-use test_freya::desktop;
-
+#[cfg(not(target_os = "android"))]
 fn main() {
+    use test_freya::desktop;
+
     desktop::launch_desktop();
+}
+
+#[cfg(target_os = "android")]
+fn main() {
+    use std::process::exit;
+
+    log::error!("No main function implemented for that platform");
+
+    exit(1);
 }

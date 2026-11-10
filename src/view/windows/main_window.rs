@@ -1,6 +1,6 @@
 use freya::{
     prelude::*,
-    radio::{RadioStation, use_init_radio_station, use_radio, use_share_radio},
+    radio::{RadioStation, use_init_radio_station, use_radio},
 };
 
 use crate::{
@@ -8,6 +8,7 @@ use crate::{
     view::windows::pages::{AddEntityPage, EditEntityPage, MainPage},
 };
 
+#[derive(Clone)]
 pub struct MainWindow {
     state: RadioStation<AppState, AppStateChannel>,
 }
@@ -20,7 +21,7 @@ impl MainWindow {
 
 impl App for MainWindow {
     fn render(&self) -> impl IntoElement {
-        use_share_radio(move || self.state.clone());
+        use_provide_context(move || self.state.clone());
         use_init_radio_station::<ViewState, ViewStateChannel>(move || ViewState::new());
         use_init_theme(dark_theme);
 

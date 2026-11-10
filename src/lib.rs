@@ -1,5 +1,4 @@
 pub mod collections;
-pub mod desktop;
 pub mod new_types;
 pub mod state;
 pub mod view;
@@ -7,11 +6,8 @@ pub mod view;
 #[cfg(target_os = "android")]
 mod android;
 
-use log4rs::{
-    Config,
-    append::console::ConsoleAppender,
-    config::{Appender, Root},
-};
+#[cfg(not(target_os = "android"))]
+pub mod desktop;
 
 use crate::state::{AppState, EntityBuilder};
 
@@ -24,7 +20,7 @@ fn android_main(droid_app: AndroidApp) {
     android::launch_android(droid_app);
 }
 
-fn new_dummy_state() -> AppState {
+pub(crate) fn new_dummy_state() -> AppState {
     let entities = vec![
         EntityBuilder::default()
             .label("Ergo".try_into().unwrap())
@@ -44,22 +40,4 @@ fn new_dummy_state() -> AppState {
     ];
 
     AppState::from_entities(entities)
-}
-
-fn init_logger() {
-    let log_level = if cfg!(feature = "debug-log") {
-        log::LevelFilter::Debug
-    } else {
-        log::LevelFilter::Warn
-    };
-
-    log4rs::init_config(
-        Config::builder()
-            .appender(
-                Appender::builder().build("stdout", Box::new(ConsoleAppender::builder().build())),
-            )
-            .build(Root::builder().appender("stdout").build(log_level))
-            .unwrap(),
-    )
-    .unwrap();
 }

@@ -2,12 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.INTERNET" />
-
     <application
         android:hasCode="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="Freya App"
+        android:label="Simple DM Assistant"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.NoActionBar">
@@ -22,7 +20,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.app.lib_name"
-                android:value="test_freya" />
+                android:value="simple_gm_assistant" />
         </activity>
 
         <provider

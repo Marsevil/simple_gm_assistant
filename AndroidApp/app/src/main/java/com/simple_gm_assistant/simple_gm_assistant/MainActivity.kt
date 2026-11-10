@@ -1,4 +1,4 @@
-package com.freya.androidapp
+package com.simple_gm_assistant.simple_gm_assistant
 
 import android.app.NativeActivity
 import android.os.Bundle

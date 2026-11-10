@@ -1,9 +1,7 @@
 use freya::{
-    icons::lucide,
     prelude::*,
     radio::{RadioReducer, use_radio},
 };
-use log::{debug, info};
 
 use crate::{
     state::{AppStateChannel, Pages, ViewStateAction, ViewStateChannel},

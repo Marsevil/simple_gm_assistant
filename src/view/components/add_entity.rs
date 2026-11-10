@@ -6,7 +6,7 @@ use freya::{
 
 use crate::{
     state::{AppStateAction, AppStateChannel, EntityBuilder},
-    view::components::{EntityForm, NumberInput},
+    view::components::EntityForm,
 };
 
 #[derive(Clone, PartialEq, Eq, Hash)]

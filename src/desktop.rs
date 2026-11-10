@@ -4,9 +4,15 @@ use freya::{
 };
 
 use crate::{
-    init_logger, new_dummy_state,
+    new_dummy_state,
     state::{AppState, AppStateChannel},
     view::windows::MainWindow,
+};
+
+use log4rs::{
+    Config,
+    append::console::ConsoleAppender,
+    config::{Appender, Root},
 };
 
 pub fn launch_desktop() {
@@ -22,4 +28,22 @@ pub fn launch_desktop() {
 
     // *Start* your app with a window and its root component
     launch(LaunchConfig::new().with_window(WindowConfig::new_app(MainWindow::new(state))))
+}
+
+fn init_logger() {
+    let log_level = if cfg!(feature = "log-debug") {
+        log::LevelFilter::Debug
+    } else {
+        log::LevelFilter::Warn
+    };
+
+    log4rs::init_config(
+        Config::builder()
+            .appender(
+                Appender::builder().build("stdout", Box::new(ConsoleAppender::builder().build())),
+            )
+            .build(Root::builder().appender("stdout").build(log_level))
+            .unwrap(),
+    )
+    .unwrap();
 }

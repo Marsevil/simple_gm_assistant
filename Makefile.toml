@@ -1,14 +1,33 @@
-[tasks.assemble-apk-dbg]
+[tasks.apk-build-dbg]
 command = "./gradlew"
 args = ["assembleDebug"]
 cwd = "AndroidApp"
 
-[tasks.apk-send]
+[tasks.apk-build-rel]
+command = "./gradlew"
+args = ["assembleRelease"]
+cwd = "AndroidApp"
+
+[tasks.apk-install-dbg]
 command = "adb"
 args = ["install", "./AndroidApp/app/build/outputs/apk/debug/app-debug.apk"]
 
-[tasks.droid-dbg]
+[tasks.apk-install-rel]
+command = "adb"
+args = ["install", "./AndroidApp/app/build/outputs/apk/release/app-release.apk"]
+
+[tasks.apk-build-install-dbg]
 dependencies = [
-    "assemble-apk-dbg",
-    "apk-send"
+    "apk-build-dbg",
+    "apk-install-dbg"
 ]
+
+[tasks.apk-build-install-rel]
+dependencies = [
+    "apk-build-rel",
+    "apk-install-rel",
+]
+
+[tasks.log]
+command = "adb"
+args = ["logcat", "-s", "simple_gm_assistant"]
