@@ -2,14 +2,14 @@ use freya::{prelude::*, radio::use_radio};
 
 use crate::state::AppStateChannel;
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Default)]
 pub struct RoundCounter {}
 
 /// Use the app state and retrieve the round number and show text.
 /// The component add 1 to be human readable.
 impl RoundCounter {
     pub fn new() -> Self {
-        Self {}
+        Default::default()
     }
 }
 

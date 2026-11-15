@@ -18,6 +18,10 @@ impl SortedEntities {
         Self::from(vec)
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.entities.is_empty()
+    }
+
     pub fn len(&self) -> usize {
         self.entities.len()
     }
@@ -83,11 +87,11 @@ impl From<Vec<Entity>> for SortedEntities {
         value.sort_by_key(|val| Reverse(val.score()));
 
         let next_idx = value.len();
-        let sorted_keys = (0..next_idx).map(|idx| EntityKey(idx)).collect::<Vec<_>>();
+        let sorted_keys = (0..next_idx).map(EntityKey).collect::<Vec<_>>();
         let entities = sorted_keys
             .clone()
             .into_iter()
-            .zip(value.into_iter())
+            .zip(value)
             .collect::<HashMap<_, _>>();
 
         Self {

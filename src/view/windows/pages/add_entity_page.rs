@@ -8,12 +8,12 @@ use crate::{
     view::{components::AddEntity, windows::pages::ClosablePage},
 };
 
-#[derive(PartialEq, Eq, Hash)]
+#[derive(PartialEq, Default, Eq, Hash)]
 pub struct AddEntityPage {}
 
 impl AddEntityPage {
     pub fn new() -> Self {
-        Self {}
+        Default::default()
     }
 }
 
@@ -25,12 +25,12 @@ impl Component for AddEntityPage {
     }
 }
 
-#[derive(PartialEq, Eq)]
+#[derive(PartialEq, Default, Eq)]
 pub struct LastEntity {}
 
 impl LastEntity {
     pub fn new() -> Self {
-        Self {}
+        Default::default()
     }
 }
 
@@ -66,7 +66,7 @@ impl Component for LastEntity {
                 format!(
                     "{} → {} : {} / {}",
                     ent.score(),
-                    ent.label().to_string(),
+                    ent.label(),
                     ent.health(),
                     ent.max_health()
                 )

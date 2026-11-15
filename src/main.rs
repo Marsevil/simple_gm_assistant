@@ -1,6 +1,6 @@
 #[cfg(not(target_os = "android"))]
 fn main() {
-    use test_freya::desktop;
+    use simple_gm_assistant::desktop;
 
     desktop::launch_desktop();
 }

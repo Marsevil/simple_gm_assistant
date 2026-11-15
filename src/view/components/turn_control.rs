@@ -9,12 +9,12 @@ use crate::{
     view::components::RoundCounter,
 };
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, Default, PartialEq)]
 pub struct TurnControl {}
 
 impl TurnControl {
     pub fn new() -> Self {
-        Self {}
+        Default::default()
     }
 }
 

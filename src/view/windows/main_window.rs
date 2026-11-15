@@ -21,8 +21,8 @@ impl MainWindow {
 
 impl App for MainWindow {
     fn render(&self) -> impl IntoElement {
-        use_provide_context(move || self.state.clone());
-        use_init_radio_station::<ViewState, ViewStateChannel>(move || ViewState::new());
+        use_provide_context(move || self.state);
+        use_init_radio_station::<ViewState, ViewStateChannel>(ViewState::new);
         use_init_theme(dark_theme);
 
         let page = use_radio(ViewStateChannel::Page).read().popup();

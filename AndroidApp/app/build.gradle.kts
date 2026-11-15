@@ -42,8 +42,8 @@ android {
 tasks.register<Exec>("buildRustLibraryDbg") {
     workingDir("../..")
     val androidHome = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT") ?: ""
-    val androidJar = System.getenv("ANDROID_JAR") ?: "";
-    val androidPlatform = System.getenv("ANDROID_PLATFORM") ?: "";
+    val androidJar = System.getenv("ANDROID_JAR") ?: ""
+    val androidPlatform = System.getenv("ANDROID_PLATFORM") ?: ""
     environment("ANDROID_HOME", androidHome)
     environment("ANDROID_JAR", androidJar)
     environment("ANDROID_PLATFORM", androidPlatform)
@@ -62,8 +62,8 @@ tasks.register<Exec>("buildRustLibraryDbg") {
 tasks.register<Exec>("buildRustLibrary") {
     workingDir("../..")
     val androidHome = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT") ?: ""
-    val androidJar = System.getenv("ANDROID_JAR") ?: "";
-    val androidPlatform = System.getenv("ANDROID_PLATFORM") ?: "";
+    val androidJar = System.getenv("ANDROID_JAR") ?: ""
+    val androidPlatform = System.getenv("ANDROID_PLATFORM") ?: ""
     environment("ANDROID_HOME", androidHome)
     environment("ANDROID_JAR", androidJar)
     environment("ANDROID_PLATFORM", androidPlatform)

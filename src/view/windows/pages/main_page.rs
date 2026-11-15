@@ -9,12 +9,12 @@ use crate::{
     view::components::{EntityList, TurnControl},
 };
 
-#[derive(PartialEq, Eq, Hash)]
+#[derive(PartialEq, Default, Eq, Hash)]
 pub struct MainPage {}
 
 impl MainPage {
     pub fn new() -> Self {
-        Self {}
+        Default::default()
     }
 }
 

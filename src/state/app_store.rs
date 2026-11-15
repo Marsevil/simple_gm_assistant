@@ -70,6 +70,7 @@ pub enum AppStateAction {
     AddEntity(Entity),
     NextEntity,
     PrevEntity,
+    UpdateEntityHealth(EntityKey, u8),
 }
 
 /// Contains reducer specific functions.
@@ -129,7 +130,7 @@ impl AppState {
         };
         entity.set_health(entity_health);
 
-        return ChannelSelection::Select(AppStateChannel::Entity(key));
+        ChannelSelection::Select(AppStateChannel::Entity(key))
     }
 }
 
@@ -142,6 +143,7 @@ impl DataReducer for AppState {
             AppStateAction::AddEntity(entity) => self.insert_entity(entity),
             AppStateAction::NextEntity => self.next_entity(),
             AppStateAction::PrevEntity => self.prev_entity(),
+            AppStateAction::UpdateEntityHealth(key, health) => self.update_entity(key, health),
         }
     }
 }
