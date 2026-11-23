@@ -1,9 +1,31 @@
 use freya::{prelude::*, radio::use_radio};
 
-use crate::{state::AppStateChannel, view::components::EntityElement};
+use crate::{
+    collections::EntityKey,
+    state::AppStateChannel,
+    view::components::{Area, EntityElement},
+};
 
-#[derive(PartialEq)]
-pub struct EntityList;
+#[derive(Debug, PartialEq)]
+pub struct EntityList {
+    on_entity_clicked: EventHandler<(Area, EntityKey)>,
+}
+
+impl EntityList {
+    pub fn on_entity_clicked(self, value: impl Into<EventHandler<(Area, EntityKey)>>) -> Self {
+        Self {
+            on_entity_clicked: value.into(),
+        }
+    }
+}
+
+impl Default for EntityList {
+    fn default() -> Self {
+        Self {
+            on_entity_clicked: EventHandler::new(move |_| {}),
+        }
+    }
+}
 
 impl Component for EntityList {
     fn render(&self) -> impl IntoElement {
@@ -20,7 +42,12 @@ impl Component for EntityList {
                 )
                 .children(entities.read().iter_keys().map(Clone::clone).map(|key| {
                     EntityElement::new(key)
+                        .key(key)
                         .selected(key == entities.read().get_key(current_entity_idx).unwrap())
+                        .on_click({
+                            let on_click = self.on_entity_clicked.clone();
+                            move |area: Area| on_click.call((area, key))
+                        })
                         .into_element()
                 })),
         )

@@ -1,10 +1,7 @@
-use freya::{
-    prelude::*,
-    radio::{RadioReducer, use_radio},
-};
+use freya::{prelude::*, radio::use_radio};
 
 use crate::{
-    state::{AppStateChannel, Pages, ViewStateAction, ViewStateChannel},
+    state::AppStateChannel,
     view::{components::AddEntity, windows::pages::ClosablePage},
 };
 
@@ -37,7 +34,6 @@ impl LastEntity {
 impl Component for LastEntity {
     fn render(&self) -> impl IntoElement {
         let theme = use_theme();
-        let mut view_state = use_radio(ViewStateChannel::Page);
         let last_inserted_radio = use_radio(AppStateChannel::LastInsertedEntity);
         let entities_radio = use_radio(AppStateChannel::Entities);
 
@@ -51,13 +47,7 @@ impl Component for LastEntity {
             None
         };
 
-        let on_click = move |_| {
-            let Some(entity_key) = last_inserted_key else {
-                return;
-            };
-
-            view_state.apply(ViewStateAction::GoTo(Pages::EditEntity(entity_key)));
-        };
+        let on_click = move |_| {};
 
         rect()
             .theme_color()

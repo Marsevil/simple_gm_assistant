@@ -106,15 +106,17 @@ impl From<OperationValueT> for Operation {
 pub struct OperationInput {
     placeholder: Option<Operation>,
     value: WritableSetter<Option<Operation>>,
+    on_submit: EventHandler<Option<Operation>>,
     auto_focus: bool,
 }
 
 impl OperationInput {
-    pub fn new(value: WritableSetter<Option<Operation>>) -> Self {
+    pub fn new(value: impl Into<WritableSetter<Option<Operation>>>) -> Self {
         Self {
-            value,
+            value: value.into(),
             placeholder: None,
             auto_focus: false,
+            on_submit: (|_| {}).into(),
         }
     }
 
@@ -128,6 +130,13 @@ impl OperationInput {
     pub fn auto_focus(self, value: impl Into<bool>) -> Self {
         Self {
             auto_focus: value.into(),
+            ..self
+        }
+    }
+
+    pub fn on_submit(self, value: impl Into<EventHandler<Option<Operation>>>) -> Self {
+        Self {
+            on_submit: value.into(),
             ..self
         }
     }
@@ -148,16 +157,22 @@ impl Component for OperationInput {
         });
 
         use_side_effect(move || {
-            let operation = Operation::try_from(&raw_value.read().to_string() as &str);
+            let operation = Operation::try_from(raw_value.read().as_ref());
             if let Ok(operation) = operation {
                 value.set_if_modified(Some(operation));
             }
         });
 
+        let on_submit = {
+            let on_submit = self.on_submit.clone();
+            move |value: String| on_submit.call(Operation::try_from(value.as_ref()).ok())
+        };
+
         Input::new(raw_value)
             .map(placeholder, |el, placeholder| {
                 el.placeholder(placeholder.to_string())
             })
+            .on_submit(on_submit)
             .auto_focus(self.auto_focus)
     }
 }

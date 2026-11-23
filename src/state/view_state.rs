@@ -1,8 +1,6 @@
 use freya::radio::{ChannelSelection, DataReducer, RadioChannel};
 
-use crate::collections::EntityKey;
-
-#[derive(Default, Debug, PartialEq, Eq, Hash)]
+#[derive(Default, Debug, PartialEq)]
 pub struct ViewState {
     page: Pages,
 }
@@ -12,7 +10,7 @@ impl ViewState {
         Self::default()
     }
 
-    pub fn popup(&self) -> Pages {
+    pub fn page(&self) -> Pages {
         self.page
     }
 }
@@ -22,7 +20,6 @@ pub enum Pages {
     #[default]
     Main,
     AddEntity,
-    EditEntity(EntityKey),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -32,6 +29,7 @@ pub enum ViewStateChannel {
 
 impl RadioChannel<ViewState> for ViewStateChannel {}
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ViewStateAction {
     GoTo(Pages),
 }
