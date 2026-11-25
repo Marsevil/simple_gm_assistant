@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use freya::{
     icons::lucide,
     prelude::*,
@@ -5,6 +7,7 @@ use freya::{
 };
 
 use crate::{
+    new_types::NonEmpty,
     state::{AppStateAction, AppStateChannel, EntityBuilder},
     view::components::EntityForm,
 };
@@ -29,9 +32,14 @@ impl Component for AddEntity {
         };
 
         let get_entity = move || {
-            let Ok(label) = entity_name.read().cloned().try_into() else {
-                return None;
-            };
+            let raw_label = entity_name.read();
+            // Check emptiness.
+            let non_empty_label = NonEmpty::try_from(raw_label.as_ref()).ok()?;
+
+            // Create all fields.
+            let label = Rc::<str>::from(non_empty_label.into_inner())
+                .try_into()
+                .unwrap();
             let score = entity_score()?;
             let max_health = entity_max_health()?;
             let health = entity_health();

@@ -1,5 +1,6 @@
 use freya::radio::*;
 use log::error;
+use std::rc::Rc;
 
 use crate::{
     collections::{EntityKey, SortedEntities},
@@ -8,7 +9,7 @@ use crate::{
 
 #[derive(Default, Clone, Debug, PartialEq, Eq)]
 pub struct AppState {
-    entities: SortedEntities,
+    entities: SortedEntities<Rc<str>>,
     round_num: u8,
     current_entity_idx: usize,
     last_added_entity: Option<EntityKey>,
@@ -19,8 +20,8 @@ impl AppState {
         Self::default()
     }
 
-    pub fn from_entities(entities: Vec<Entity>) -> Self {
-        let entities = SortedEntities::from_vec(entities);
+    pub fn from_entities(entities: Vec<Entity<Rc<str>>>) -> Self {
+        let entities = SortedEntities::from_iter(entities);
 
         Self {
             entities,
@@ -30,7 +31,7 @@ impl AppState {
         }
     }
 
-    pub fn entities(&self) -> &SortedEntities {
+    pub fn entities(&self) -> &SortedEntities<Rc<str>> {
         &self.entities
     }
 
@@ -67,7 +68,7 @@ impl RadioChannel<AppState> for AppStateChannel {
 }
 
 pub enum AppStateAction {
-    AddEntity(Entity),
+    AddEntity(Entity<Rc<str>>),
     NextEntity,
     PrevEntity,
     UpdateEntityHealth(EntityKey, u8),
@@ -75,7 +76,7 @@ pub enum AppStateAction {
 
 /// Contains reducer specific functions.
 impl AppState {
-    fn insert_entity(&mut self, entity: Entity) -> ChannelSelection<AppStateChannel> {
+    fn insert_entity(&mut self, entity: Entity<Rc<str>>) -> ChannelSelection<AppStateChannel> {
         let new_idx = self.entities.insert(entity);
         self.last_added_entity = Some(new_idx);
         ChannelSelection::Select(AppStateChannel::Entities)

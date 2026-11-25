@@ -9,6 +9,8 @@ mod android;
 #[cfg(not(target_os = "android"))]
 pub mod desktop;
 
+use std::rc::Rc;
+
 use crate::state::{AppState, EntityBuilder};
 
 #[cfg(target_os = "android")]
@@ -23,17 +25,17 @@ fn android_main(droid_app: AndroidApp) {
 pub(crate) fn new_dummy_state() -> AppState {
     let entities = vec![
         EntityBuilder::default()
-            .label("Ergo".try_into().unwrap())
+            .label(Rc::<str>::from("Ergo").try_into().unwrap())
             .score(17)
             .max_health(20)
             .build(),
         EntityBuilder::default()
-            .label("Fawynn".try_into().unwrap())
+            .label(Rc::<str>::from("Fawynn").try_into().unwrap())
             .score(8)
             .max_health(12)
             .build(),
         EntityBuilder::default()
-            .label("Harmonie".try_into().unwrap())
+            .label(Rc::<str>::from("Harmonie").try_into().unwrap())
             .score(8)
             .max_health(14)
             .build(),

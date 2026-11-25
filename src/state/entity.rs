@@ -1,16 +1,22 @@
 use std::marker::PhantomData;
 
-use crate::new_types::NonEmptyString;
+use crate::new_types::NonEmpty;
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub struct Entity {
-    label: NonEmptyString,
+#[derive(Debug, PartialEq, Eq, Hash)]
+pub struct Entity<StrContainer = String>
+where
+    StrContainer: AsRef<str>,
+{
+    label: NonEmpty<StrContainer>,
     score: ScoreT,
     max_health: HealthT,
     health: HealthT,
 }
 
-impl Entity {
+impl<StrContainer> Entity<StrContainer>
+where
+    StrContainer: AsRef<str>,
+{
     pub fn label(&self) -> &str {
         self.label.as_ref()
     }
@@ -32,17 +38,43 @@ impl Entity {
     }
 }
 
-pub struct EntityBuilder<State> {
-    pub label: Option<NonEmptyString>,
+impl<StrContainer> Clone for Entity<StrContainer>
+where
+    StrContainer: AsRef<str> + Clone,
+{
+    fn clone(&self) -> Self {
+        Self {
+            health: self.health,
+            max_health: self.max_health,
+            label: self.label.clone(),
+            score: self.score,
+        }
+    }
+}
+
+pub struct EntityBuilder<StrContainer, State>
+where
+    StrContainer: AsRef<str>,
+{
+    pub label: Option<NonEmpty<StrContainer>>,
     pub score: u8,
     pub max_health: u8,
     pub health: Option<u8>,
     _state: PhantomData<State>,
 }
 
-impl<T> EntityBuilder<T> {
-    pub fn label(self, label: NonEmptyString) -> EntityBuilder<WithLabelState> {
-        EntityBuilder::<WithLabelState> {
+impl<StrContainer, State> EntityBuilder<StrContainer, State>
+where
+    StrContainer: AsRef<str>,
+{
+    pub fn label<OutStrContainer>(
+        self,
+        label: NonEmpty<OutStrContainer>,
+    ) -> EntityBuilder<OutStrContainer, WithLabelState>
+    where
+        OutStrContainer: AsRef<str>,
+    {
+        EntityBuilder::<OutStrContainer, WithLabelState> {
             label: Some(label),
             score: self.score,
             max_health: self.max_health,
@@ -64,8 +96,11 @@ impl<T> EntityBuilder<T> {
     }
 }
 
-impl EntityBuilder<WithLabelState> {
-    pub fn build(self) -> Entity {
+impl<StrContainer> EntityBuilder<StrContainer, WithLabelState>
+where
+    StrContainer: AsRef<str>,
+{
+    pub fn build(self) -> Entity<StrContainer> {
         let label = self.label.unwrap();
         let max_health = self.max_health;
         let health = match self.health {
@@ -83,7 +118,7 @@ impl EntityBuilder<WithLabelState> {
     }
 }
 
-impl Default for EntityBuilder<NoLabelState> {
+impl Default for EntityBuilder<String, NoLabelState> {
     fn default() -> Self {
         Self {
             label: None,
