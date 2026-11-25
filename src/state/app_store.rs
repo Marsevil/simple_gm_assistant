@@ -1,4 +1,4 @@
-use freya::radio::*;
+use freya::radio::{ChannelSelection, DataReducer, RadioChannel};
 use log::error;
 use std::rc::Rc;
 
@@ -60,8 +60,8 @@ pub enum AppStateChannel {
 impl RadioChannel<AppState> for AppStateChannel {
     fn derive_channel(self, _radio: &AppState) -> Vec<Self> {
         match self {
-            Self::NbRound => vec![AppStateChannel::NbRound, AppStateChannel::CurrentEntity],
-            Self::Entities => vec![AppStateChannel::LastInsertedEntity],
+            Self::NbRound => vec![self, AppStateChannel::CurrentEntity],
+            Self::LastInsertedEntity => vec![self, Self::Entities],
             _ => vec![self],
         }
     }
@@ -71,6 +71,7 @@ pub enum AppStateAction {
     AddEntity(Entity<Rc<str>>),
     NextEntity,
     PrevEntity,
+    SortEntities,
     UpdateEntityHealth(EntityKey, u8),
 }
 
@@ -79,7 +80,7 @@ impl AppState {
     fn insert_entity(&mut self, entity: Entity<Rc<str>>) -> ChannelSelection<AppStateChannel> {
         let new_idx = self.entities.insert(entity);
         self.last_added_entity = Some(new_idx);
-        ChannelSelection::Select(AppStateChannel::Entities)
+        ChannelSelection::Select(AppStateChannel::LastInsertedEntity)
     }
 
     fn next_entity(&mut self) -> ChannelSelection<AppStateChannel> {
@@ -133,6 +134,12 @@ impl AppState {
 
         ChannelSelection::Select(AppStateChannel::Entity(key))
     }
+
+    fn sort_entities(&mut self) -> ChannelSelection<AppStateChannel> {
+        self.entities.sort();
+
+        ChannelSelection::Select(AppStateChannel::Entities)
+    }
 }
 
 impl DataReducer for AppState {
@@ -144,6 +151,7 @@ impl DataReducer for AppState {
             AppStateAction::AddEntity(entity) => self.insert_entity(entity),
             AppStateAction::NextEntity => self.next_entity(),
             AppStateAction::PrevEntity => self.prev_entity(),
+            AppStateAction::SortEntities => self.sort_entities(),
             AppStateAction::UpdateEntityHealth(key, health) => self.update_entity(key, health),
         }
     }

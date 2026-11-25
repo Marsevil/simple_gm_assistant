@@ -6,7 +6,7 @@ use freya::{
 
 use crate::{
     collections::EntityKey,
-    state::{Pages, ViewState, ViewStateAction, ViewStateChannel},
+    state::{AppStateAction, AppStateChannel, Pages, ViewStateAction, ViewStateChannel},
     view::{
         components::{Area, EntityList, FloatingElement, TurnControl},
         windows::forms::EditHealthForm,
@@ -24,13 +24,9 @@ impl MainPage {
 
 impl Component for MainPage {
     fn render(&self) -> impl IntoElement {
-        let mut view_radio = use_radio::<ViewState, ViewStateChannel>(ViewStateChannel::Page);
         let mut popup_key = use_state(|| Option::<EntityKey>::None);
 
-        let mut add_entity = move || {
-            view_radio.apply(ViewStateAction::GoTo(Pages::AddEntity));
-        };
-
+        #[allow(clippy::single_match)]
         let on_entity_clicked = move |(area, key)| match area {
             Area::Health => {
                 popup_key.set(Some(key));
@@ -56,20 +52,8 @@ impl Component for MainPage {
                             .height(Size::flex(1.))
                             .child(EntityList::default().on_entity_clicked(on_entity_clicked)),
                     )
-                    .child(
-                        rect()
-                            .vertical()
-                            .child(
-                                Button::new()
-                                    .child(
-                                        SvgViewer::new(lucide::user_plus())
-                                            .width(Size::px(30.))
-                                            .height(Size::px(30.)),
-                                    )
-                                    .on_press(move |_| add_entity()),
-                            )
-                            .child(TurnControl::new()),
-                    ),
+                    .child(Controls::new())
+                    .child(TurnControl::new()),
             )
             .map(popup_key(), |e, entity_key| {
                 e.child(
@@ -78,5 +62,52 @@ impl Component for MainPage {
                         .child(EditHealthForm::new(entity_key)),
                 )
             })
+    }
+}
+
+#[derive(PartialEq, Clone, Default)]
+pub struct Controls {}
+
+impl Component for Controls {
+    fn render(&self) -> impl IntoElement {
+        const BTN_ICON_SIZE: f32 = 30.;
+
+        let mut view_radio = use_radio(ViewStateChannel::Page);
+        let mut state_radio = use_radio(AppStateChannel::Entities);
+
+        let mut goto_add_page = move || {
+            view_radio.apply(ViewStateAction::GoTo(Pages::AddEntity));
+        };
+
+        let mut sort_entities = move || {
+            state_radio.apply(AppStateAction::SortEntities);
+        };
+
+        rect()
+            .horizontal()
+            .child(
+                Button::new()
+                    .child(
+                        SvgViewer::new(lucide::user_plus())
+                            .width(Size::px(BTN_ICON_SIZE))
+                            .height(Size::px(BTN_ICON_SIZE)),
+                    )
+                    .on_press(move |_| goto_add_page()),
+            )
+            .child(
+                Button::new()
+                    .child(
+                        SvgViewer::new(lucide::arrow_down_wide_narrow())
+                            .width(Size::px(BTN_ICON_SIZE))
+                            .height(Size::px(BTN_ICON_SIZE)),
+                    )
+                    .on_press(move |_| sort_entities()),
+            )
+    }
+}
+
+impl Controls {
+    pub fn new() -> Self {
+        Self::default()
     }
 }
