@@ -1,3 +1,18 @@
+[tasks.desktop-run-dbg]
+command = "cargo"
+args = [
+    "run",
+    "--features devdata",
+    "--features devtools"
+]
+
+[tasks.desktop-run-rel]
+command = "cargo"
+args = [
+    "run",
+    "--release"
+]
+
 [tasks.apk-build-dbg]
 command = "./gradlew"
 args = ["assembleDebug"]

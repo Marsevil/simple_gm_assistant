@@ -1,10 +1,12 @@
 use freya::{
-    icons::lucide,
     prelude::*,
     radio::{RadioReducer, use_radio},
 };
 
-use crate::state::{Pages, ViewStateAction, ViewStateChannel};
+use crate::{
+    state::{Pages, ViewStateAction, ViewStateChannel},
+    view::constants::icons,
+};
 
 #[derive(PartialEq, Default)]
 pub struct ClosablePage {
@@ -38,7 +40,7 @@ impl Component for ClosablePage {
                     .child(
                         Button::new()
                             .child(
-                                SvgViewer::new(lucide::x())
+                                SvgViewer::new(icons::close_icon())
                                     .width(Size::px(30.))
                                     .height(Size::px(30.)),
                             )

@@ -10,6 +10,7 @@ where
     value: Writable<Option<T>>,
     placeholder: Option<T>,
     width: Option<Size>,
+    compact: bool,
 }
 
 impl<T> NumberInput<T>
@@ -21,6 +22,7 @@ where
             value: value.into_writable(),
             placeholder: None,
             width: None,
+            compact: false,
         }
     }
 
@@ -36,6 +38,11 @@ where
             width: Some(width),
             ..self
         }
+    }
+
+    pub fn compact(mut self) -> Self {
+        self.compact = true;
+        self
     }
 }
 
@@ -82,6 +89,7 @@ where
 
         Input::new(text)
             .on_validate(validate_input)
+            .maybe(self.compact, |e| e.compact())
             .map(self.placeholder.clone(), |el, v| {
                 el.placeholder(v.to_string())
             })

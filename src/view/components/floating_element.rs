@@ -1,6 +1,6 @@
 //! The component represent a floating element that's drawn on top of the others.
-//! It shows inner element centered in the parent rect and add a tranparent black background.
-//! The component is shown as soom as it's instanciated.
+//! It shows inner element centered in the parent rect and add a transparent black background.
+//! The component is shown as soon as it's instanciated.
 //! The component accept any Element as child.
 
 use freya::{

@@ -1,12 +1,11 @@
 use freya::{
-    icons::lucide::{arrow_big_left, arrow_big_right},
     prelude::*,
     radio::{RadioReducer, use_radio},
 };
 
 use crate::{
     state::{AppStateAction, AppStateChannel},
-    view::components::RoundCounter,
+    view::{components::RoundCounter, constants::icons},
 };
 
 #[derive(Clone, Default, PartialEq)]
@@ -43,7 +42,7 @@ impl Component for TurnControl {
             .spacing(5.0)
             .child(
                 Button::new().on_press(on_prev).child(
-                    SvgViewer::new(arrow_big_left())
+                    SvgViewer::new(icons::prev_entity_icon())
                         .width(Size::px(30.))
                         .height(Size::px(30.)),
                 ),
@@ -51,7 +50,7 @@ impl Component for TurnControl {
             .child(RoundCounter::new())
             .child(
                 Button::new().on_press(on_next).child(
-                    SvgViewer::new(arrow_big_right())
+                    SvgViewer::new(icons::next_entity_icon())
                         .width(Size::px(30.))
                         .height(Size::px(30.)),
                 ),

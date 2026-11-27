@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use crate::{
     collections::{EntityKey, SortedEntities},
-    state::Entity,
+    state::{Entity, effect::Effect},
 };
 
 #[derive(Default, Clone, Debug, PartialEq, Eq)]
@@ -73,6 +73,7 @@ pub enum AppStateAction {
     PrevEntity,
     SortEntities,
     UpdateEntityHealth(EntityKey, u8),
+    AddEntityEffect(EntityKey, Effect<Rc<str>>),
 }
 
 /// Contains reducer specific functions.
@@ -140,6 +141,21 @@ impl AppState {
 
         ChannelSelection::Select(AppStateChannel::Entities)
     }
+
+    fn add_entity_effect(
+        &mut self,
+        key: EntityKey,
+        effect: Effect<Rc<str>>,
+    ) -> ChannelSelection<AppStateChannel> {
+        let Some(entity) = self.entities.get_mut(key) else {
+            error!("[BUG] Entity does not exist. Unable to add effect");
+            return ChannelSelection::Silence;
+        };
+
+        entity.effects_mut().push(effect);
+
+        ChannelSelection::Select(AppStateChannel::Entity(key))
+    }
 }
 
 impl DataReducer for AppState {
@@ -153,6 +169,7 @@ impl DataReducer for AppState {
             AppStateAction::PrevEntity => self.prev_entity(),
             AppStateAction::SortEntities => self.sort_entities(),
             AppStateAction::UpdateEntityHealth(key, health) => self.update_entity(key, health),
+            AppStateAction::AddEntityEffect(key, effect) => self.add_entity_effect(key, effect),
         }
     }
 }

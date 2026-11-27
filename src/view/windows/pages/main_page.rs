@@ -1,15 +1,14 @@
 use freya::{
-    icons::lucide,
     prelude::*,
     radio::{RadioReducer, use_radio},
 };
 
 use crate::{
-    collections::EntityKey,
     state::{AppStateAction, AppStateChannel, Pages, ViewStateAction, ViewStateChannel},
     view::{
         components::{Area, EntityList, FloatingElement, TurnControl},
-        windows::forms::EditHealthForm,
+        constants::icons,
+        windows::forms::{AddEffectForm, EditHealthForm, EntityEffectList},
     },
 };
 
@@ -24,14 +23,13 @@ impl MainPage {
 
 impl Component for MainPage {
     fn render(&self) -> impl IntoElement {
-        let mut popup_key = use_state(|| Option::<EntityKey>::None);
+        let mut popup_key = use_state(|| Option::<Element>::None);
 
-        #[allow(clippy::single_match)]
+        // TODO: Find a better way to expose those features.
         let on_entity_clicked = move |(area, key)| match area {
-            Area::Health => {
-                popup_key.set(Some(key));
-            }
-            _ => {}
+            Area::Health => popup_key.set(Some(EditHealthForm::new(key).into_element())),
+            Area::Label => popup_key.set(Some(AddEffectForm::new(key).into_element())),
+            Area::Initiative => popup_key.set(Some(EntityEffectList::new(key).into_element())),
         };
 
         let mut on_close_popup = move || {
@@ -55,11 +53,11 @@ impl Component for MainPage {
                     .child(Controls::new())
                     .child(TurnControl::new()),
             )
-            .map(popup_key(), |e, entity_key| {
+            .map(popup_key.read().cloned(), |e, c| {
                 e.child(
                     FloatingElement::new()
                         .on_close_request(move |_| on_close_popup())
-                        .child(EditHealthForm::new(entity_key)),
+                        .child(c),
                 )
             })
     }
@@ -88,7 +86,7 @@ impl Component for Controls {
             .child(
                 Button::new()
                     .child(
-                        SvgViewer::new(lucide::user_plus())
+                        SvgViewer::new(icons::add_entity_icon())
                             .width(Size::px(BTN_ICON_SIZE))
                             .height(Size::px(BTN_ICON_SIZE)),
                     )
@@ -97,7 +95,7 @@ impl Component for Controls {
             .child(
                 Button::new()
                     .child(
-                        SvgViewer::new(lucide::arrow_down_wide_narrow())
+                        SvgViewer::new(icons::sort_entities_icon())
                             .width(Size::px(BTN_ICON_SIZE))
                             .height(Size::px(BTN_ICON_SIZE)),
                     )

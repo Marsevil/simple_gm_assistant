@@ -1,6 +1,6 @@
-use std::marker::PhantomData;
+use std::{marker::PhantomData, rc::Rc};
 
-use crate::new_types::NonEmpty;
+use crate::{new_types::NonEmpty, state::effect::Effect};
 
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct Entity<StrContainer = String>
@@ -11,6 +11,7 @@ where
     score: ScoreT,
     max_health: HealthT,
     health: HealthT,
+    effects: Vec<Effect<Rc<str>>>,
 }
 
 impl<StrContainer> Entity<StrContainer>
@@ -19,6 +20,10 @@ where
 {
     pub fn label(&self) -> &str {
         self.label.as_ref()
+    }
+
+    pub fn label_raw(&self) -> &StrContainer {
+        &self.label
     }
 
     pub fn score(&self) -> ScoreT {
@@ -36,6 +41,14 @@ where
     pub fn set_health(&mut self, health: HealthT) {
         self.health = health;
     }
+
+    pub fn effects(&self) -> &[Effect<Rc<str>>] {
+        &self.effects
+    }
+
+    pub fn effects_mut(&mut self) -> &mut Vec<Effect<Rc<str>>> {
+        &mut self.effects
+    }
 }
 
 impl<StrContainer> Clone for Entity<StrContainer>
@@ -48,6 +61,7 @@ where
             max_health: self.max_health,
             label: self.label.clone(),
             score: self.score,
+            effects: self.effects.clone(),
         }
     }
 }
@@ -60,6 +74,7 @@ where
     pub score: u8,
     pub max_health: u8,
     pub health: Option<u8>,
+    pub effects: Vec<Effect<Rc<str>>>,
     _state: PhantomData<State>,
 }
 
@@ -79,6 +94,7 @@ where
             score: self.score,
             max_health: self.max_health,
             health: self.health,
+            effects: self.effects,
             _state: Default::default(),
         }
     }
@@ -108,12 +124,14 @@ where
             None => max_health,
         };
         let score = self.score;
+        let effects = self.effects;
 
         Entity {
             label,
             score,
             max_health,
             health,
+            effects,
         }
     }
 }
@@ -125,6 +143,7 @@ impl Default for EntityBuilder<String, NoLabelState> {
             score: 0,
             max_health: 0,
             health: None,
+            effects: Vec::new(),
             _state: Default::default(),
         }
     }

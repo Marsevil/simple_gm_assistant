@@ -1,7 +1,6 @@
 use std::rc::Rc;
 
 use freya::{
-    icons::lucide,
     prelude::*,
     radio::{RadioReducer, use_radio},
 };
@@ -9,7 +8,7 @@ use freya::{
 use crate::{
     new_types::NonEmpty,
     state::{AppStateAction, AppStateChannel, EntityBuilder},
-    view::components::EntityForm,
+    view::{components::EntityForm, constants::icons},
 };
 
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -66,7 +65,7 @@ impl Component for AddEntity {
 
         EntityForm::new(entity_score, entity_max_health, entity_health, entity_name)
             .btn_label(
-                SvgViewer::new(lucide::plus())
+                SvgViewer::new(icons::validate_icon())
                     .width(Size::px(30.))
                     .height(Size::px(30.)),
             )
