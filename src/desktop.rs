@@ -9,10 +9,12 @@ use crate::{
     view::windows::MainWindow,
 };
 
+use log::Record;
 use log4rs::{
     Config,
     append::console::ConsoleAppender,
     config::{Appender, Root},
+    filter::{Filter, Response},
 };
 
 pub fn launch_desktop() {
@@ -40,10 +42,29 @@ fn init_logger() {
     log4rs::init_config(
         Config::builder()
             .appender(
-                Appender::builder().build("stdout", Box::new(ConsoleAppender::builder().build())),
+                Appender::builder()
+                    .filter(Box::new(InternalFilter {}))
+                    .build("stdout", Box::new(ConsoleAppender::builder().build())),
             )
             .build(Root::builder().appender("stdout").build(log_level))
             .unwrap(),
     )
     .unwrap();
+}
+
+/// Enable package log only.
+#[derive(Debug)]
+struct InternalFilter {}
+
+impl Filter for InternalFilter {
+    fn filter(&self, record: &Record<'_>) -> Response {
+        if record
+            .module_path()
+            .is_some_and(|val| val.starts_with("simple_gm_assistant"))
+        {
+            Response::Accept
+        } else {
+            Response::Reject
+        }
+    }
 }

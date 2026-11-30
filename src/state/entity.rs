@@ -49,6 +49,10 @@ where
     pub fn effects_mut(&mut self) -> &mut Vec<Effect<Rc<str>>> {
         &mut self.effects
     }
+
+    pub fn active_effects(&self) -> impl Iterator<Item = &Effect<Rc<str>>> {
+        self.effects().iter().filter(|e| e.is_active())
+    }
 }
 
 impl<StrContainer> Clone for Entity<StrContainer>

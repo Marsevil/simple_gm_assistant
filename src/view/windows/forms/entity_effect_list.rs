@@ -1,7 +1,7 @@
-//! This component shows the effect list for an entity.
+//! This component shows the active effect list for an entity.
 //! The form show :
 //! 1. A remainder of the entity label.
-//! 2. A table with all the entity effects.
+//! 2. A table with the entity active effects.
 //!   - Label.
 //!   - Remaining turn.
 //!   - Total turn.
@@ -17,7 +17,7 @@ use crate::{
     collections::EntityKey,
     state::AppStateChannel,
     state::effect::{Effect, EffectType},
-    view::constants::colors,
+    view::constants::{colors, icons},
 };
 
 #[derive(PartialEq, Eq, Hash)]
@@ -40,9 +40,19 @@ impl Component for EntityEffectList {
             let entities = entities.read();
             let entity = entities.get(self.entity_key);
             entity.map_or((Rc::from("[ERROR] No entity"), Default::default()), |e| {
-                (e.label_raw().clone(), e.effects().to_vec())
+                (
+                    e.label_raw().clone(),
+                    e.active_effects().cloned().collect::<Vec<_>>(),
+                )
             })
         };
+
+        use_side_effect({
+            let effects_len = effects.len();
+            move || {
+                log::debug!("Effect list opened. Showing {} effect.s.", effects_len);
+            }
+        });
 
         rect()
             .vertical()
@@ -52,27 +62,25 @@ impl Component for EntityEffectList {
             .child(entity_label.into_element())
             .child(
                 Table::new()
-                    .column_widths([Size::flex(1.), Size::px(80.), Size::px(80.), Size::px(40.)])
-                    .child(TableRow::new().children(
-                        ["Label", "Remaining turn", "Total turn"].map(|t| t.into_element()),
-                    ))
-                    .children(
-                        effects
-                            .into_iter()
-                            .map(|effect| EntityEffectEntry::new(effect)),
-                    ),
+                    .column_widths([Size::flex(1.), Size::auto(), Size::auto(), Size::auto()])
+                    .child(TableRow::new().children([
+                        table_icon(icons::label_icon()),
+                        table_icon(icons::remaining_turn_icon()),
+                        table_icon(icons::turn_number_icon()),
+                    ]))
+                    .children(effects.into_iter().map(EntityEffectEntry::new)),
             )
     }
 }
 
 #[derive(PartialEq, Eq, Hash)]
-pub struct EntityEffectEntry {
+struct EntityEffectEntry {
     effect: Effect<Rc<str>>,
     render_key: DiffKey,
 }
 
 impl EntityEffectEntry {
-    pub fn new(effect: Effect<Rc<str>>) -> Self {
+    fn new(effect: Effect<Rc<str>>) -> Self {
         Self {
             effect,
             render_key: DiffKey::None,
@@ -110,4 +118,12 @@ impl Component for EntityEffectEntry {
                     .corner_radius(CornerRadius::new_all(6.)),
             )
     }
+}
+
+fn table_icon(icon: impl Into<ImageSource>) -> impl IntoElement {
+    const TABLE_ICON_SIZE: f32 = 16.;
+
+    SvgViewer::new(icon)
+        .width(Size::px(TABLE_ICON_SIZE))
+        .height(Size::px(TABLE_ICON_SIZE))
 }

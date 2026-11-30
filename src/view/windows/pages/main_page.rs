@@ -6,7 +6,7 @@ use freya::{
 use crate::{
     state::{AppStateAction, AppStateChannel, Pages, ViewStateAction, ViewStateChannel},
     view::{
-        components::{Area, EntityList, FloatingElement, TurnControl},
+        components::{EntityList, FloatingElement, TurnControl},
         constants::icons,
         windows::forms::{AddEffectForm, EditHealthForm, EntityEffectList},
     },
@@ -24,12 +24,19 @@ impl MainPage {
 impl Component for MainPage {
     fn render(&self) -> impl IntoElement {
         let mut popup_key = use_state(|| Option::<Element>::None);
+        let nav_mode = use_state(NavMode::default);
 
         // TODO: Find a better way to expose those features.
-        let on_entity_clicked = move |(area, key)| match area {
-            Area::Health => popup_key.set(Some(EditHealthForm::new(key).into_element())),
-            Area::Label => popup_key.set(Some(AddEffectForm::new(key).into_element())),
-            Area::Initiative => popup_key.set(Some(EntityEffectList::new(key).into_element())),
+        let on_entity_clicked = move |(_, key)| match nav_mode() {
+            NavMode::Consult => {
+                popup_key.set_if_modified(Some(EntityEffectList::new(key).into_element()))
+            }
+            NavMode::AddEffect => {
+                popup_key.set_if_modified(Some(AddEffectForm::new(key).into_element()))
+            }
+            NavMode::EditHealth => {
+                popup_key.set_if_modified(Some(EditHealthForm::new(key).into_element()))
+            }
         };
 
         let mut on_close_popup = move || {
@@ -50,7 +57,7 @@ impl Component for MainPage {
                             .height(Size::flex(1.))
                             .child(EntityList::default().on_entity_clicked(on_entity_clicked)),
                     )
-                    .child(Controls::new())
+                    .child(Controls::new(nav_mode))
                     .child(TurnControl::new()),
             )
             .map(popup_key.read().cloned(), |e, c| {
@@ -63,13 +70,21 @@ impl Component for MainPage {
     }
 }
 
-#[derive(PartialEq, Clone, Default)]
-pub struct Controls {}
+#[derive(PartialEq, Clone)]
+pub struct Controls {
+    nav_mode: WritableSetter<NavMode>,
+}
+
+impl Controls {
+    pub fn new(nav_mode: impl Into<WritableSetter<NavMode>>) -> Self {
+        Self {
+            nav_mode: nav_mode.into(),
+        }
+    }
+}
 
 impl Component for Controls {
     fn render(&self) -> impl IntoElement {
-        const BTN_ICON_SIZE: f32 = 30.;
-
         let mut view_radio = use_radio(ViewStateChannel::Page);
         let mut state_radio = use_radio(AppStateChannel::Entities);
 
@@ -83,29 +98,81 @@ impl Component for Controls {
 
         rect()
             .horizontal()
-            .child(
-                Button::new()
-                    .child(
-                        SvgViewer::new(icons::add_entity_icon())
-                            .width(Size::px(BTN_ICON_SIZE))
-                            .height(Size::px(BTN_ICON_SIZE)),
-                    )
-                    .on_press(move |_| goto_add_page()),
-            )
-            .child(
-                Button::new()
-                    .child(
-                        SvgViewer::new(icons::sort_entities_icon())
-                            .width(Size::px(BTN_ICON_SIZE))
-                            .height(Size::px(BTN_ICON_SIZE)),
-                    )
-                    .on_press(move |_| sort_entities()),
+            .child(IconButton::new(icons::add_entity_icon()).on_press(move |_| goto_add_page()))
+            .child(IconButton::new(icons::sort_entities_icon()).on_press(move |_| sort_entities()))
+            .children(
+                [
+                    (icons::consult_icon(), NavMode::Consult),
+                    (icons::add_effect_icon(), NavMode::AddEffect),
+                    (icons::edit_health_icon(), NavMode::EditHealth),
+                ]
+                .into_iter()
+                .map(|(icon, mode)| {
+                    IconButton::new(icon)
+                        .maybe(*self.nav_mode.read() == mode, |e| e.active())
+                        .on_press({
+                            let mut nav_mode = self.nav_mode.clone();
+                            move |_| nav_mode.set_if_modified(mode)
+                        })
+                }),
             )
     }
 }
 
-impl Controls {
-    pub fn new() -> Self {
-        Self::default()
+#[derive(Clone, PartialEq)]
+pub struct IconButton {
+    icon: ImageSource,
+    active: bool,
+    on_press: Option<EventHandler<Event<PressEventData>>>,
+    diff_key: DiffKey,
+}
+
+impl IconButton {
+    pub fn new(icon: impl Into<ImageSource>) -> Self {
+        Self {
+            icon: icon.into(),
+            active: false,
+            on_press: None,
+            diff_key: DiffKey::None,
+        }
     }
+
+    pub fn active(mut self) -> Self {
+        self.active = true;
+        self
+    }
+
+    pub fn on_press(mut self, on_press: impl Into<EventHandler<Event<PressEventData>>>) -> Self {
+        self.on_press = Some(on_press.into());
+        self
+    }
+}
+
+impl KeyExt for IconButton {
+    fn key_mut(&mut self) -> &mut DiffKey {
+        &mut self.diff_key
+    }
+}
+
+impl ComponentOwned for IconButton {
+    fn render(self) -> impl IntoElement {
+        const BTN_ICON_SIZE: f32 = 30.;
+
+        Button::new()
+            .child(
+                SvgViewer::new(self.icon)
+                    .width(Size::px(BTN_ICON_SIZE))
+                    .height(Size::px(BTN_ICON_SIZE)),
+            )
+            .maybe(self.active, |e| e.filled())
+            .map(self.on_press, |e, cb| e.on_press(cb))
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy, Hash, PartialEq, Eq)]
+pub enum NavMode {
+    #[default]
+    Consult,
+    AddEffect,
+    EditHealth,
 }

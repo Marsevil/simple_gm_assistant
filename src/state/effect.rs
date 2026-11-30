@@ -50,8 +50,10 @@ where
         self.effect_type
     }
 
+    /// Is active accept 0 and `nb_turn` to avoid dealing with
+    /// "Until the end of your next turn" effects.
     pub fn is_active(&self) -> bool {
-        self.elapsed_turn > 0 && self.elapsed_turn <= self.nb_turn
+        self.elapsed_turn >= 0 && self.elapsed_turn <= self.nb_turn
     }
 
     pub fn next_turn(&mut self) {

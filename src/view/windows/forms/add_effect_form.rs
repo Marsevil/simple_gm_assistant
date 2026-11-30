@@ -33,7 +33,6 @@ impl AddEffectForm {
 impl Component for AddEffectForm {
     fn render(&self) -> impl IntoElement {
         const SPACING: f32 = 6.;
-        const LABEL_ICON_SIZE: f32 = 20.;
 
         let mut state_radio = use_radio(AppStateChannel::Entity(self.entity_key));
 
@@ -48,12 +47,14 @@ impl Component for AddEffectForm {
             let entity_key = self.entity_key;
             move || {
                 let Ok(label) = NonEmpty::try_from(Rc::<str>::from(label.peek().as_str())) else {
+                    log::debug!("Label is empty. Unable to create an effect.");
                     return;
                 };
                 // TODO: `nb_turn` accepts negative value. On creation we need to enforce positive
                 // Fix: `nb_turn` should be `u8` and `remaining_turn` should be `i16` to
                 // to handle previous.
                 let Some(nb_turn) = *turns.peek() else {
+                    log::debug!("Nb turn is empty. Unable to create an effect.");
                     return;
                 };
 
@@ -78,10 +79,7 @@ impl Component for AddEffectForm {
                     .content(Content::flex())
                     .cross_align(Alignment::Center)
                     .children(vec![
-                        SvgViewer::new(icons::label_icon())
-                            .width(Size::px(LABEL_ICON_SIZE))
-                            .height(Size::px(LABEL_ICON_SIZE))
-                            .into_element(),
+                        label_icon(icons::label_icon()).into_element(),
                         Input::new(label)
                             .width(Size::flex(1.))
                             .auto_focus(true)
@@ -96,10 +94,7 @@ impl Component for AddEffectForm {
                     .content(Content::flex())
                     .cross_align(Alignment::Center)
                     .children(vec![
-                        SvgViewer::new(icons::turn_number_icon())
-                            .width(Size::px(LABEL_ICON_SIZE))
-                            .height(Size::px(LABEL_ICON_SIZE))
-                            .into_element(),
+                        label_icon(icons::turn_number_icon()).into_element(),
                         NumberInput::new(turns)
                             .width(Size::flex(1.))
                             .compact()
@@ -139,7 +134,7 @@ impl Component for AddEffectForm {
 }
 
 #[derive(PartialEq, Clone)]
-pub struct IconBtn {
+struct IconBtn {
     on_press: Option<EventHandler<Event<PressEventData>>>,
     icon: ImageSource,
     selected: bool,
@@ -189,4 +184,12 @@ impl ComponentOwned for IconBtn {
             })
             .map(self.on_press, |e, cb| e.on_press(cb))
     }
+}
+
+fn label_icon(icon: impl Into<ImageSource>) -> SvgViewer {
+    const LABEL_ICON_SIZE: f32 = 20.;
+
+    SvgViewer::new(icon)
+        .width(Size::px(LABEL_ICON_SIZE))
+        .height(Size::px(LABEL_ICON_SIZE))
 }

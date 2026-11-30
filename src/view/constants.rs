@@ -18,6 +18,10 @@ pub mod icons {
         lucide::hourglass()
     }
 
+    pub fn remaining_turn_icon() -> Bytes {
+        lucide::clock()
+    }
+
     pub fn bonus_icon() -> Bytes {
         lucide::circle_plus()
     }
@@ -64,5 +68,13 @@ pub mod icons {
 
     pub fn add_effect_icon() -> Bytes {
         lucide::shapes()
+    }
+
+    pub fn consult_icon() -> Bytes {
+        lucide::eye()
+    }
+
+    pub fn edit_health_icon() -> Bytes {
+        lucide::heart()
     }
 }

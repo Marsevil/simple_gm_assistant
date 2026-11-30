@@ -63,6 +63,14 @@ where
         self.sorted_keys.get(idx).cloned()
     }
 
+    pub fn get_by_idx(&self, idx: usize) -> Option<&Entity<StrContainer>> {
+        self.get_key(idx).and_then(|key| self.get(key))
+    }
+
+    pub fn get_mut_by_idx(&mut self, idx: usize) -> Option<&mut Entity<StrContainer>> {
+        self.get_key(idx).and_then(|key| self.get_mut(key))
+    }
+
     pub fn sort(&mut self) {
         let mut pairs = self
             .entities

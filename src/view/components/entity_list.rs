@@ -37,7 +37,7 @@ impl Component for EntityList {
         let entities = use_radio(AppStateChannel::Entities).slice_current(|radio| radio.entities());
         let current_entity_idx = use_radio(AppStateChannel::CurrentEntity)
             .read()
-            .current_entity();
+            .current_entity_idx();
 
         let titles = [
             icons::init_icon(),
