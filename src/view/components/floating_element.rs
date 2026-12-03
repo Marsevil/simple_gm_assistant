@@ -15,7 +15,7 @@ pub struct FloatingElement {
     pub(crate) theme: Option<PopupThemePartial>,
     key: DiffKey,
     children: Vec<Element>,
-    on_close_request: Option<EventHandler<()>>,
+    on_click_outside: Option<EventHandler<()>>,
 }
 
 impl FloatingElement {
@@ -23,18 +23,9 @@ impl FloatingElement {
         Self::default()
     }
 
-    pub fn on_close_request(mut self, value: impl Into<EventHandler<()>>) -> Self {
-        self.on_close_request = Some(value.into());
-        self
-    }
-
-    pub fn child(mut self, child: impl Into<Element>) -> Self {
-        self.children.push(child.into());
-        self
-    }
-
-    pub fn children(mut self, children: Vec<Element>) -> Self {
-        self.children = children;
+    /// Event thrown when clicking outside of the main element.
+    pub fn on_click_outside(mut self, value: impl Into<EventHandler<()>>) -> Self {
+        self.on_click_outside = Some(value.into());
         self
     }
 }
@@ -53,8 +44,8 @@ impl ChildrenExt for FloatingElement {
 
 impl Component for FloatingElement {
     fn render(&self) -> impl IntoElement {
-        let on_close_request = {
-            let handler = self.on_close_request.clone();
+        let on_click_outside = {
+            let handler = self.on_click_outside.clone();
             move || {
                 if let Some(h) = &handler {
                     h.call(())
@@ -79,7 +70,7 @@ impl Component for FloatingElement {
             .background(Color::BLACK.with_a(spawn_animation.read().value() as u8))
             .shadow(Shadow::new().y(4.).blur(5.).color((0, 0, 0, 30)))
             .center()
-            .on_press(move |_| on_close_request())
+            .on_press(move |_| on_click_outside())
             .child(FloatingElementContent::new().children(self.children.clone()))
     }
 }

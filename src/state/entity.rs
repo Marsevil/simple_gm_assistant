@@ -114,6 +114,13 @@ where
     pub fn health(self, health: Option<HealthT>) -> Self {
         Self { health, ..self }
     }
+
+    pub fn effects(self, effects: impl IntoIterator<Item = Effect<Rc<str>>>) -> Self {
+        Self {
+            effects: Vec::from_iter(effects),
+            ..self
+        }
+    }
 }
 
 impl<StrContainer> EntityBuilder<StrContainer, WithLabelState>

@@ -62,11 +62,11 @@ impl Component for EntityEffectList {
             .child(entity_label.into_element())
             .child(
                 Table::new()
-                    .column_widths([Size::flex(1.), Size::auto(), Size::auto(), Size::auto()])
                     .child(TableRow::new().children([
                         table_icon(icons::label_icon()),
                         table_icon(icons::remaining_turn_icon()),
                         table_icon(icons::turn_number_icon()),
+                        table_icon(icons::any_effect_icon()),
                     ]))
                     .children(effects.into_iter().map(EntityEffectEntry::new)),
             )
@@ -86,14 +86,6 @@ impl EntityEffectEntry {
             render_key: DiffKey::None,
         }
     }
-
-    fn circle_color(&self) -> Color {
-        match self.effect.effect_type() {
-            EffectType::Bonus => colors::BONUS_COLOR,
-            EffectType::Malus => colors::MALUS_COLOR,
-            EffectType::Neutral => colors::NEUTRAL_COLOR,
-        }
-    }
 }
 
 impl KeyExt for EntityEffectEntry {
@@ -106,6 +98,15 @@ impl Component for EntityEffectEntry {
     fn render(&self) -> impl IntoElement {
         let remaining_turn = self.effect.nb_turn() - self.effect.elapsed_turn();
 
+        let circle_color = use_memo({
+            let effect_type = self.effect.effect_type();
+            move || match effect_type {
+                EffectType::Bonus => colors::BONUS_COLOR,
+                EffectType::Malus => colors::MALUS_COLOR,
+                EffectType::Neutral => colors::NEUTRAL_COLOR,
+            }
+        });
+
         TableRow::new()
             .child(self.effect.label().into_element())
             .child(remaining_turn.to_string().into_element())
@@ -114,7 +115,7 @@ impl Component for EntityEffectEntry {
                 rect()
                     .width(Size::px(12.))
                     .height(Size::px(12.))
-                    .background(self.circle_color())
+                    .background(circle_color())
                     .corner_radius(CornerRadius::new_all(6.)),
             )
     }
@@ -126,4 +127,5 @@ fn table_icon(icon: impl Into<ImageSource>) -> impl IntoElement {
     SvgViewer::new(icon)
         .width(Size::px(TABLE_ICON_SIZE))
         .height(Size::px(TABLE_ICON_SIZE))
+        .main_align(Alignment::Center)
 }

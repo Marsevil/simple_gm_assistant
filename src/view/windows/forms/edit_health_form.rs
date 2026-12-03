@@ -10,14 +10,25 @@ use crate::{
     view::components::{Operation, OperationInput},
 };
 
-#[derive(PartialEq, Eq, Hash)]
+#[derive(PartialEq)]
 pub struct EditHealthForm {
     entity_key: EntityKey,
+    on_submit: Option<EventHandler<()>>,
 }
 
 impl EditHealthForm {
     pub fn new(entity_key: EntityKey) -> Self {
-        Self { entity_key }
+        Self {
+            entity_key,
+            on_submit: None,
+        }
+    }
+
+    pub fn on_submit(self, on_submit: impl Into<EventHandler<()>>) -> Self {
+        Self {
+            on_submit: Some(on_submit.into()),
+            ..self
+        }
     }
 }
 
@@ -44,6 +55,7 @@ impl Component for EditHealthForm {
         let mut on_validate = {
             let entity_key = self.entity_key;
             let entities = entities.clone();
+            let on_submit = self.on_submit.clone();
             move || {
                 let Some(operation) = operation.take() else {
                     // no-op if no operation available.
@@ -58,6 +70,8 @@ impl Component for EditHealthForm {
 
                 let new_health = operation.result(entity_health);
                 entity_radio.apply(AppStateAction::UpdateEntityHealth(entity_key, new_health));
+
+                on_submit.as_ref().inspect(|cb| cb.call(()));
             }
         };
 

@@ -66,8 +66,8 @@ pub mod icons {
         lucide::heart()
     }
 
-    pub fn add_effect_icon() -> Bytes {
-        lucide::shapes()
+    pub fn any_effect_icon() -> Bytes {
+        lucide::diff()
     }
 
     pub fn consult_icon() -> Bytes {

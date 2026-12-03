@@ -22,11 +22,22 @@ use crate::view::constants::{colors, icons};
 #[derive(PartialEq)]
 pub struct AddEffectForm {
     entity_key: EntityKey,
+    on_submit: Option<EventHandler<()>>,
 }
 
 impl AddEffectForm {
     pub fn new(entity_key: EntityKey) -> Self {
-        Self { entity_key }
+        Self {
+            entity_key,
+            on_submit: None,
+        }
+    }
+
+    pub fn on_submit(self, on_submit: impl Into<EventHandler<()>>) -> Self {
+        Self {
+            on_submit: Some(on_submit.into()),
+            ..self
+        }
     }
 }
 
@@ -45,6 +56,7 @@ impl Component for AddEffectForm {
 
         let mut on_submit = {
             let entity_key = self.entity_key;
+            let on_submit = self.on_submit.clone();
             move || {
                 let Ok(label) = NonEmpty::try_from(Rc::<str>::from(label.peek().as_str())) else {
                     log::debug!("Label is empty. Unable to create an effect.");
@@ -62,6 +74,8 @@ impl Component for AddEffectForm {
 
                 let effect = Effect::new(label, nb_turn, effect_type);
                 state_radio.apply(AppStateAction::AddEntityEffect(entity_key, effect));
+
+                on_submit.as_ref().inspect(|cb| cb.call(()));
             }
         };
 

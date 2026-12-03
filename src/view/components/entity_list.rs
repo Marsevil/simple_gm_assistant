@@ -39,21 +39,23 @@ impl Component for EntityList {
             .read()
             .current_entity_idx();
 
-        let titles = [
-            icons::init_icon(),
-            icons::label_icon(),
-            icons::health_icon(),
-        ]
-        .map(|icon| {
-            SvgViewer::new(icon)
-                .width(Size::px(TITLE_ICON_SIZE))
-                .height(Size::px(TITLE_ICON_SIZE))
-                .into_element()
-        });
-
         rect().height(Size::flex(1.)).child(
             Table::new()
-                .child(TableRow::new().children(titles))
+                .child(
+                    TableRow::new().children(
+                        [
+                            icons::init_icon(),
+                            icons::label_icon(),
+                            icons::health_icon(),
+                        ]
+                        .map(|icon| {
+                            SvgViewer::new(icon)
+                                .width(Size::px(TITLE_ICON_SIZE))
+                                .height(Size::px(TITLE_ICON_SIZE))
+                                .into_element()
+                        }),
+                    ),
+                )
                 .children(
                     entities
                         .read()

@@ -26,21 +26,24 @@ impl Component for MainPage {
         let mut popup_key = use_state(|| Option::<Element>::None);
         let nav_mode = use_state(NavMode::default);
 
-        // TODO: Find a better way to expose those features.
+        let mut on_close_popup = move || {
+            popup_key.set(None);
+        };
+
         let on_entity_clicked = move |(_, key)| match nav_mode() {
             NavMode::Consult => {
                 popup_key.set_if_modified(Some(EntityEffectList::new(key).into_element()))
             }
-            NavMode::AddEffect => {
-                popup_key.set_if_modified(Some(AddEffectForm::new(key).into_element()))
-            }
-            NavMode::EditHealth => {
-                popup_key.set_if_modified(Some(EditHealthForm::new(key).into_element()))
-            }
-        };
-
-        let mut on_close_popup = move || {
-            popup_key.set(None);
+            NavMode::AddEffect => popup_key.set_if_modified(Some(
+                AddEffectForm::new(key)
+                    .on_submit(move |_| on_close_popup())
+                    .into_element(),
+            )),
+            NavMode::EditHealth => popup_key.set_if_modified(Some(
+                EditHealthForm::new(key)
+                    .on_submit(move |_| on_close_popup())
+                    .into_element(),
+            )),
         };
 
         rect()
@@ -63,7 +66,7 @@ impl Component for MainPage {
             .map(popup_key.read().cloned(), |e, c| {
                 e.child(
                     FloatingElement::new()
-                        .on_close_request(move |_| on_close_popup())
+                        .on_click_outside(move |_| on_close_popup())
                         .child(c),
                 )
             })
@@ -103,7 +106,7 @@ impl Component for Controls {
             .children(
                 [
                     (icons::consult_icon(), NavMode::Consult),
-                    (icons::add_effect_icon(), NavMode::AddEffect),
+                    (icons::any_effect_icon(), NavMode::AddEffect),
                     (icons::edit_health_icon(), NavMode::EditHealth),
                 ]
                 .into_iter()
