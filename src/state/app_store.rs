@@ -55,6 +55,14 @@ impl AppState {
         self.last_added_entity
     }
 
+    /// Clear all the game state.
+    fn clear(&mut self) {
+        self.entities.clear();
+        self.current_entity_idx = 0;
+        self.last_added_entity = None;
+        self.round_num = 0;
+    }
+
     /// Return `None` if there is no entity.
     fn current_entity_mut(&mut self) -> Option<&mut Entity<Rc<str>>> {
         self.entities.get_mut_by_idx(self.current_entity_idx)
@@ -97,6 +105,8 @@ pub enum AppStateChannel {
     TurnEnd,
     /// Used internally
     TurnRedo,
+    /// Used internally
+    GameResetted,
 }
 
 impl RadioChannel<AppState> for AppStateChannel {
@@ -152,6 +162,7 @@ impl RadioChannel<AppState> for AppStateChannel {
                     vec![Self::CurrentEntity, Self::Entity(entity_turn_redo)]
                 }
             }
+            Self::GameResetted => vec![Self::NbRound, Self::CurrentEntity, Self::Entities],
             _ => vec![self],
         }
     }
@@ -163,6 +174,7 @@ pub enum AppStateAction {
     NextEntity,
     PrevEntity,
     SortEntities,
+    ResetGame,
     UpdateEntityHealth(EntityKey, u8),
     AddEntityEffect(EntityKey, Effect<Rc<str>>),
 }
@@ -247,6 +259,12 @@ impl AppState {
         );
         ChannelSelection::Select(AppStateChannel::Entity(key))
     }
+
+    fn reset_game(&mut self) -> ChannelSelection<AppStateChannel> {
+        self.clear();
+
+        ChannelSelection::Select(AppStateChannel::GameResetted)
+    }
 }
 
 impl DataReducer for AppState {
@@ -263,6 +281,7 @@ impl DataReducer for AppState {
             AppStateAction::SortEntities => self.sort_entities(),
             AppStateAction::UpdateEntityHealth(key, health) => self.update_entity(key, health),
             AppStateAction::AddEntityEffect(key, effect) => self.add_entity_effect(key, effect),
+            AppStateAction::ResetGame => self.reset_game(),
         }
     }
 }

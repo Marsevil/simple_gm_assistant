@@ -77,4 +77,8 @@ pub mod icons {
     pub fn edit_health_icon() -> Bytes {
         lucide::heart()
     }
+
+    pub fn reset_game_icon() -> Bytes {
+        lucide::trash()
+    }
 }

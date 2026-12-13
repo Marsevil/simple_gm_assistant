@@ -10,10 +10,15 @@ log-debug = []
 
 [dependencies]
 anyhow = "1.0.104"
-freya = { git = "https://github.com/marsevil/freya.git", branch = "feat/android-insets", features = [
-    "radio",
-    "icons-lucide",
-] }
+freya = {
+    git = "https://github.com/marsevil/freya.git",
+    branch = "feat/android-insets",
+    features = [
+        "radio",
+        "icons-lucide",
+        "i18n",
+    ]
+}
 freya-radio = { git = "https://github.com/marsevil/freya.git", branch = "feat/android-insets" }
 log = "0.4.33"
 

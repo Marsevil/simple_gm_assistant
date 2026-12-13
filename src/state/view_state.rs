@@ -1,8 +1,12 @@
-use freya::radio::{ChannelSelection, DataReducer, RadioChannel};
+use freya::{
+    prelude::Element,
+    radio::{ChannelSelection, DataReducer, RadioChannel},
+};
 
 #[derive(Default, Debug, PartialEq)]
 pub struct ViewState {
     page: Pages,
+    popup: Option<Element>,
 }
 
 impl ViewState {
@@ -12,6 +16,10 @@ impl ViewState {
 
     pub fn page(&self) -> Pages {
         self.page
+    }
+
+    pub fn popup(&self) -> Option<&Element> {
+        self.popup.as_ref()
     }
 }
 
@@ -25,13 +33,16 @@ pub enum Pages {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ViewStateChannel {
     Page,
+    Popup,
 }
 
 impl RadioChannel<ViewState> for ViewStateChannel {}
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum ViewStateAction {
     GoTo(Pages),
+    OpenPopup(Element),
+    ClosePopup,
 }
 
 impl ViewState {
@@ -39,6 +50,18 @@ impl ViewState {
         self.page = page;
 
         ChannelSelection::Select(ViewStateChannel::Page)
+    }
+
+    fn open_popup(&mut self, element: Element) -> ChannelSelection<ViewStateChannel> {
+        self.popup = Some(element);
+
+        ChannelSelection::Select(ViewStateChannel::Popup)
+    }
+
+    fn close_popup(&mut self) -> ChannelSelection<ViewStateChannel> {
+        self.popup = None;
+
+        ChannelSelection::Select(ViewStateChannel::Popup)
     }
 }
 
@@ -49,6 +72,8 @@ impl DataReducer for ViewState {
     fn reduce(&mut self, action: Self::Action) -> ChannelSelection<Self::Channel> {
         match action {
             ViewStateAction::GoTo(page) => self.go_to(page),
+            ViewStateAction::OpenPopup(element) => self.open_popup(element),
+            ViewStateAction::ClosePopup => self.close_popup(),
         }
     }
 }

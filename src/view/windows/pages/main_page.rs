@@ -6,9 +6,9 @@ use freya::{
 use crate::{
     state::{AppStateAction, AppStateChannel, Pages, ViewStateAction, ViewStateChannel},
     view::{
-        components::{EntityList, FloatingElement, TurnControl},
+        components::{EntityList, TurnControl},
         constants::icons,
-        windows::forms::{AddEffectForm, EditHealthForm, EntityEffectList},
+        windows::forms::{AddEffectForm, ConfirmResetForm, EditHealthForm, EntityEffectList},
     },
 };
 
@@ -23,53 +23,37 @@ impl MainPage {
 
 impl Component for MainPage {
     fn render(&self) -> impl IntoElement {
-        let mut popup_key = use_state(|| Option::<Element>::None);
+        let mut view_radio = use_radio(ViewStateChannel::Popup);
+
         let nav_mode = use_state(NavMode::default);
 
-        let mut on_close_popup = move || {
-            popup_key.set(None);
+        let mut send_popup = move |element: Element| {
+            view_radio.apply(ViewStateAction::OpenPopup(element));
         };
 
         let on_entity_clicked = move |(_, key)| match nav_mode() {
             NavMode::Consult => {
-                popup_key.set_if_modified(Some(EntityEffectList::new(key).into_element()))
+                send_popup(EntityEffectList::new(key).into_element());
             }
-            NavMode::AddEffect => popup_key.set_if_modified(Some(
-                AddEffectForm::new(key)
-                    .on_submit(move |_| on_close_popup())
-                    .into_element(),
-            )),
-            NavMode::EditHealth => popup_key.set_if_modified(Some(
-                EditHealthForm::new(key)
-                    .on_submit(move |_| on_close_popup())
-                    .into_element(),
-            )),
+            NavMode::AddEffect => send_popup(AddEffectForm::new(key).into_element()),
+            NavMode::EditHealth => send_popup(EditHealthForm::new(key).into_element()),
         };
 
-        rect()
-            .expanded()
-            .child(
-                rect()
-                    .content(Content::flex())
-                    .vertical()
-                    .spacing(5.)
-                    .child(
-                        rect()
-                            .content(Content::flex())
-                            .width(Size::flex(1.))
-                            .height(Size::flex(1.))
-                            .child(EntityList::default().on_entity_clicked(on_entity_clicked)),
-                    )
-                    .child(Controls::new(nav_mode))
-                    .child(TurnControl::new()),
-            )
-            .map(popup_key.read().cloned(), |e, c| {
-                e.child(
-                    FloatingElement::new()
-                        .on_click_outside(move |_| on_close_popup())
-                        .child(c),
+        rect().expanded().child(
+            rect()
+                .content(Content::flex())
+                .vertical()
+                .spacing(5.)
+                .child(
+                    rect()
+                        .content(Content::flex())
+                        .width(Size::flex(1.))
+                        .height(Size::flex(1.))
+                        .child(EntityList::default().on_entity_clicked(on_entity_clicked)),
                 )
-            })
+                .child(Controls::new(nav_mode))
+                .child(TurnControl::new()),
+        )
     }
 }
 
@@ -89,6 +73,7 @@ impl Controls {
 impl Component for Controls {
     fn render(&self) -> impl IntoElement {
         let mut view_radio = use_radio(ViewStateChannel::Page);
+        let mut popup_radio = use_radio(ViewStateChannel::Popup);
         let mut state_radio = use_radio(AppStateChannel::Entities);
 
         let mut goto_add_page = move || {
@@ -99,10 +84,15 @@ impl Component for Controls {
             state_radio.apply(AppStateAction::SortEntities);
         };
 
+        let mut reset_game = move || {
+            popup_radio.apply(ViewStateAction::OpenPopup(ConfirmResetForm::new().into_element()));
+        };
+
         rect()
             .horizontal()
             .child(IconButton::new(icons::add_entity_icon()).on_press(move |_| goto_add_page()))
             .child(IconButton::new(icons::sort_entities_icon()).on_press(move |_| sort_entities()))
+            .child(IconButton::new(icons::reset_game_icon()).on_press(move |_| reset_game()))
             .children(
                 [
                     (icons::consult_icon(), NavMode::Consult),

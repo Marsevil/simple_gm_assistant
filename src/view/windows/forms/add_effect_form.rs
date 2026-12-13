@@ -15,29 +15,18 @@ use freya::radio::{RadioReducer, use_radio};
 use crate::collections::EntityKey;
 use crate::new_types::NonEmpty;
 use crate::state::effect::{Effect, EffectType};
-use crate::state::{AppStateAction, AppStateChannel};
+use crate::state::{AppStateAction, AppStateChannel, ViewStateAction, ViewStateChannel};
 use crate::view::components::NumberInput;
 use crate::view::constants::{colors, icons};
 
 #[derive(PartialEq)]
 pub struct AddEffectForm {
     entity_key: EntityKey,
-    on_submit: Option<EventHandler<()>>,
 }
 
 impl AddEffectForm {
     pub fn new(entity_key: EntityKey) -> Self {
-        Self {
-            entity_key,
-            on_submit: None,
-        }
-    }
-
-    pub fn on_submit(self, on_submit: impl Into<EventHandler<()>>) -> Self {
-        Self {
-            on_submit: Some(on_submit.into()),
-            ..self
-        }
+        Self { entity_key }
     }
 }
 
@@ -46,6 +35,7 @@ impl Component for AddEffectForm {
         const SPACING: f32 = 6.;
 
         let mut state_radio = use_radio(AppStateChannel::Entity(self.entity_key));
+        let mut view_radio = use_radio(ViewStateChannel::Popup);
 
         let label = use_state(String::new);
         let turns = use_state(|| Option::<i8>::None);
@@ -54,9 +44,12 @@ impl Component for AddEffectForm {
         let validate_enabled =
             use_memo(move || !label.read().is_empty() && !turns.read().is_none());
 
+        let mut close = move || {
+            view_radio.apply(ViewStateAction::ClosePopup);
+        };
+
         let mut on_submit = {
             let entity_key = self.entity_key;
-            let on_submit = self.on_submit.clone();
             move || {
                 let Ok(label) = NonEmpty::try_from(Rc::<str>::from(label.peek().as_str())) else {
                     log::debug!("Label is empty. Unable to create an effect.");
@@ -75,7 +68,7 @@ impl Component for AddEffectForm {
                 let effect = Effect::new(label, nb_turn, effect_type);
                 state_radio.apply(AppStateAction::AddEntityEffect(entity_key, effect));
 
-                on_submit.as_ref().inspect(|cb| cb.call(()));
+                close();
             }
         };
 

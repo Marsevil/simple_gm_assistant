@@ -12,25 +12,18 @@ where
     next_idx: usize,
 }
 
-impl<StrContainer> Clone for SortedEntities<StrContainer>
-where
-    StrContainer: AsRef<str> + Clone,
-{
-    fn clone(&self) -> Self {
-        Self {
-            entities: self.entities.clone(),
-            next_idx: self.next_idx,
-            sorted_keys: self.sorted_keys.clone(),
-        }
-    }
-}
-
 impl<StrContainer> SortedEntities<StrContainer>
 where
     StrContainer: AsRef<str>,
 {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn clear(&mut self) {
+        self.entities.clear();
+        self.sorted_keys.clear();
+        self.next_idx = 0;
     }
 
     pub fn insert(&mut self, entity: Entity<StrContainer>) -> EntityKey {
@@ -104,6 +97,19 @@ where
         SortedEntitiesValueIter {
             src: self,
             key_iterator: self.iter_keys(),
+        }
+    }
+}
+
+impl<StrContainer> Clone for SortedEntities<StrContainer>
+where
+    StrContainer: AsRef<str> + Clone,
+{
+    fn clone(&self) -> Self {
+        Self {
+            entities: self.entities.clone(),
+            next_idx: self.next_idx,
+            sorted_keys: self.sorted_keys.clone(),
         }
     }
 }
